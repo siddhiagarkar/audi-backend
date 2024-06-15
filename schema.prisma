@@ -8,13 +8,14 @@ generator client {
 }
 
 model User {
-    id        Int      @id @default(autoincrement())
-    username  String   @unique
-    email     String   @unique
-    password  String?
-    googleId  String   @unique
-    createdAt DateTime @default(now())
-    updatedAt DateTime @updatedAt
+  id        Int      @id @default(autoincrement())
+  username  String   //Etar unique hobar kono dorkar nai karon email unique ache
+  email     String   @unique
+  password  String?
+  googleId  String   @unique
+  picture   String?  // New field to store user's picture URL
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-    //relation fields
+  // relation fields
 }

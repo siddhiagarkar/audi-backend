@@ -10,7 +10,7 @@ export const handleNewUser = async (req: Request, res: Response): Promise<Respon
     return res.status(402).json({ message: "username or password missing." });
 
   try {
-    const existingUser = await prisma.user.findUnique({ where: { username: user } });
+    const existingUser = await prisma.user.findUnique({ where: { email: user } });
     if (existingUser) {
       return res.status(409).json({ message: "User already exists." });
     }
@@ -18,9 +18,10 @@ export const handleNewUser = async (req: Request, res: Response): Promise<Respon
     const hashedPwd = await bcrypt.hash(pwd, 10);
     const createdUser = await prisma.user.create({
       data: {
-        username: user,
-        password: hashedPwd,
-        email: email,
+        username: user as string,
+        password: hashedPwd as string,
+        email: email as string,
+        googleId: ""
       },
     });
     return res.status(200).json({ message: "User registered successfully", user: createdUser});

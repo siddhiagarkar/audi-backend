@@ -2,7 +2,7 @@
   "name": "audition_portal_backend",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
+  "main": "server.ts",
   "scripts": {
     "dev": "nodemon server",
     "build": "npm install",
