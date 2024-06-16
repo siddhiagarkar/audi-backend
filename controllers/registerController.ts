@@ -19,7 +19,6 @@ export const handleNewUser = async (req: Request, res: Response): Promise<Respon
     const createdUser = await prisma.user.create({
       data: {
         username: user as string,
-        password: hashedPwd as string,
         email: email as string,
         googleId: ""
       },

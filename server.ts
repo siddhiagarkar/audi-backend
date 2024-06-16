@@ -4,9 +4,12 @@ import passport from "./passport/passport";
 import session from "express-session";
 import { PrismaClient } from "@prisma/client";
 import registerRouter from "./routes/register";
+import {verifyJWT} from "./middleware/verifyJWT";
+import jwt from "jsonwebtoken";
 
 require('dotenv').config();
 const app = express();
+const prisma = new PrismaClient();
 app.use(cors());
 app.use(express.json());
 app.use(session({
@@ -15,8 +18,6 @@ app.use(session({
   saveUninitialized: true,
   cookie: { secure: false } // Set secure to true if using HTTPS
 }));
-
-const prisma = new PrismaClient();
 
 app.use(passport.initialize());
 app.use(passport.session());
@@ -33,30 +34,6 @@ async function connectToDatabase() {
   }
 }
 
-
-// app.get('/auth/google',
-//   passport.authenticate('google', {
-//     scope: [
-//       'profile',
-//       'email'
-//     ]
-//   })
-// );
-
-// app.use('/login', (req, res) => {
-//   res.render('login');
-// });
-
-// app.get('/auth/google/callback',
-//   passport.authenticate('google', { failureRedirect: '/login' }),
-//   function (req, res) {
-//     // Successful authentication, redirect home.
-//     res.render('profile');
-//   });
-
-// app.use("/register", registerRouter);
-
-
 app.get('/auth/google',
   passport.authenticate('google', { scope: ['profile', 'email'] }));
 
@@ -64,6 +41,8 @@ app.get('/auth/google/callback',
   passport.authenticate('google', { failureRedirect: '/login' }),
   function(req, res) {
     // Successful authentication, redirect home.
+    const token = jwt.sign({ user: req.user }, process.env.ACCESS_TOKEN_SECRET as string , {expiresIn: "1d"});
+    res.cookie("token", token, { httpOnly: true });
     res.redirect('/profile');
   });
 
@@ -84,7 +63,6 @@ app.get('/logout', (req, res, next) => {
     });
   });
 });
-
 
 app.get('/profile', (req, res) => {
   if (req.isAuthenticated() && req.user) {
