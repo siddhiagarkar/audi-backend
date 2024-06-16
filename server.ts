@@ -11,6 +11,12 @@ require('dotenv').config();
 const app = express();
 const prisma = new PrismaClient();
 app.use(cors());
+
+app.use(cors({
+  origin: process.env.FRONTEND_HOME_URL,
+  credentials: true
+}));
+
 app.use(express.json());
 app.use(session({
   secret: process.env.SESSION_SECRET || 'your-secret-key',
@@ -37,17 +43,18 @@ async function connectToDatabase() {
 app.get('/auth/google',
   passport.authenticate('google', { scope: ['profile', 'email'] }));
 
-app.get('/auth/google/callback', 
+app.get('/auth/google/callback',
   passport.authenticate('google', { failureRedirect: '/login' }),
-  function(req, res) {
+  function (req, res) {
     // Successful authentication, redirect home.
     const token = jwt.sign({ user: req.user }, process.env.ACCESS_TOKEN_SECRET as string , {expiresIn: "1d"});
     res.cookie("token", token, { httpOnly: true });
-    res.redirect('/profile');
+    res.redirect(process.env.FRONTEND_REDIRECT_URL || '/profile');
   });
 
 app.use('/login', (req, res) => {
-  res.render('login');
+  // res.render('login');
+  res.redirect(process.env.FRONTEND_HOME_URL || '/login');
 });
 
 app.get('/logout', (req, res, next) => {
@@ -59,9 +66,19 @@ app.get('/logout', (req, res, next) => {
       if (err) {
         return next(err);
       }
-      res.redirect('/login'); // Redirect to login after logout
+      res.redirect(process.env.FRONTEND_HOME_URL || '/login'); // Redirect to login after logout
     });
   });
+});
+
+
+app.get('/api/user', (req, res) => {
+  if (req.isAuthenticated() && req.user) {
+    console.log("Requested User: ",req.user);
+    res.json(req.user);
+  } else {
+    res.status(401).json({ error: "User not authenticated" });
+  }
 });
 
 app.get('/profile', (req, res) => {
