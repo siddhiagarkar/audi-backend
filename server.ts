@@ -4,13 +4,15 @@ import passport from "./passport/passport";
 import session from "express-session";
 import { PrismaClient } from "@prisma/client";
 import registerRouter from "./routes/register";
-import {verifyJWT} from "./middleware/verifyJWT";
+import cookieParser from "cookie-parser";
+import { verifyJWT } from "./middleware/verifyJWT";
 import jwt from "jsonwebtoken";
 
 require('dotenv').config();
 const app = express();
+
 const prisma = new PrismaClient();
-app.use(cors());
+app.use(cookieParser());
 
 app.use(cors({
   origin: process.env.FRONTEND_HOME_URL,
@@ -47,7 +49,7 @@ app.get('/auth/google/callback',
   passport.authenticate('google', { failureRedirect: '/login' }),
   function (req, res) {
     // Successful authentication, redirect home.
-    const token = jwt.sign({ user: req.user }, process.env.ACCESS_TOKEN_SECRET as string , {expiresIn: "1d"});
+    const token = jwt.sign({ user: req.user }, process.env.ACCESS_TOKEN_SECRET as string, { expiresIn: "1d" });
     res.cookie("token", token, { httpOnly: true });
     res.redirect(process.env.FRONTEND_REDIRECT_URL || '/profile');
   });
@@ -72,9 +74,9 @@ app.get('/logout', (req, res, next) => {
 });
 
 
-app.get('/api/user', (req, res) => {
+app.get('/api/user', verifyJWT, (req, res) => {
   if (req.isAuthenticated() && req.user) {
-    console.log("Requested User: ",req.user);
+    console.log("Requested User: ", req.user);
     res.json(req.user);
   } else {
     res.status(401).json({ error: "User not authenticated" });
