@@ -2,11 +2,12 @@ import express from "express";
 import cors from "cors";
 import passport from "./passport/passport";
 import session from "express-session";
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, User } from "@prisma/client";
 import registerRouter from "./routes/register";
 import cookieParser from "cookie-parser";
 import { verifyJWT } from "./middleware/verifyJWT";
 import jwt from "jsonwebtoken";
+import { Request, Response } from "express";
 
 require('dotenv').config();
 const app = express();
@@ -73,6 +74,11 @@ app.get('/logout', (req, res, next) => {
   });
 });
 
+app.get('/api/verify-token', verifyJWT, (req, res) => {
+  // If the token is valid, the verifyJWT middleware will allow this function to run
+  res.json({ message: 'Token is valid', user: (req as unknown as Request & { user: any }).user });
+});
+
 
 app.get('/api/user', verifyJWT, (req, res) => {
   if (req.isAuthenticated() && req.user) {
@@ -82,6 +88,44 @@ app.get('/api/user', verifyJWT, (req, res) => {
     res.status(401).json({ error: "User not authenticated" });
   }
 });
+
+app.get('/')
+
+app.put('/api/update-user-info', verifyJWT, async (req: Request, res: Response) => {
+  const { contact, gender, specialization } = req.body;
+
+  try {
+    // Get user ID from authenticated request
+    if (req?.user) {
+      const userId = (req.user as any)?.id as User['id'];
+
+      // Update user in database using Prisma
+      const updatedUser = await prisma.user.update({
+        where: { id: userId },
+        data: {
+          contact,
+          gender,
+          specialization,
+        },
+      });
+
+      const newToken = jwt.sign({ user: updatedUser }, process.env.ACCESS_TOKEN_SECRET as string, { expiresIn: "1d" });
+      res.cookie("token", newToken, {
+        httpOnly: true,
+        sameSite: 'strict',
+        secure: process.env.NODE_ENV === 'production', // Ensures cookies are sent only over HTTPS in production
+      });
+
+      res.json(updatedUser);
+    } else {
+      res.status(401).json({ error: "User not authenticated" });
+    }
+  } catch (error) {
+    console.error('Error updating user info:', error);
+    res.status(500).json({ error: 'Failed to update user info' });
+  }
+});
+
 
 app.get('/profile', (req, res) => {
   if (req.isAuthenticated() && req.user) {
@@ -102,4 +146,8 @@ app.listen(8080, () => {
 async function disconnectFromDatabase() {
   await prisma.$disconnect();
   console.log("Disconnected from the database");
+}
+
+function generateNewToken(updatedUser: { id: number; username: string; email: string; googleId: string; picture: string | null; contact: string | null; gender: string | null; specialization: string | null; createdAt: Date; updatedAt: Date; }) {
+  throw new Error("Function not implemented.");
 }

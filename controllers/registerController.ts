@@ -20,7 +20,6 @@ export const handleNewUser = async (req: Request, res: Response): Promise<Respon
       data: {
         username: user as string,
         email: email as string,
-        password: hashedPwd,
         googleId: ""
       },
     });
