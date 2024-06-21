@@ -1,30 +1,34 @@
 import { Request, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
+import jwt from 'jsonwebtoken';
 import bcrypt from "bcrypt";
+require("dotenv").config();
 
 const prisma = new PrismaClient();
 
-export const handleNewUser = async (req: Request, res: Response): Promise<Response> => {
-  const { user, pwd ,email } = req.body;
+export const handleNewMember = async (req: Request, res: Response): Promise<Response> => {
+  const { user, pwd, email } = req.body;
   if (!user || !pwd)
     return res.status(402).json({ message: "username or password missing." });
+  if (pwd !== process.env.ADMIN_PASSWORD) return res.status(401).json({ message: "Wrong password!" });
 
   try {
-    const existingUser = await prisma.user.findUnique({ where: { email: user } });
-    if (existingUser) {
-      return res.status(409).json({ message: "User already exists." });
+    const existingMember = await prisma.member.findUnique({ where: { email: req.body.email } });
+    if (existingMember) {
+      const cookie = Buffer.from(`${pwd}`).toString('base64');
+      res.cookie("member", cookie, { httpOnly: true });
+      return res.status(200).json({ message: "Member logged-in" });
     }
 
-    const hashedPwd = await bcrypt.hash(pwd, 10);
-    const createdUser = await prisma.user.create({
+    const createdMember = await prisma.member.create({
       data: {
         username: user as string,
         email: email as string,
-        password: hashedPwd,
-        googleId: ""
       },
     });
-    return res.status(200).json({ message: "User registered successfully", user: createdUser});
+    const cookie = Buffer.from(`${pwd}`).toString('base64');
+    res.cookie("member", cookie, { httpOnly: true });
+    return res.status(200).json({ message: "Member registered successfully", user: createdMember });
   } catch (err: any) {
     return res.status(500).json({ message: err.message });
   }

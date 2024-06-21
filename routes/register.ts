@@ -1,9 +1,9 @@
 import express from "express";
 import { Router } from "express";
-import { handleNewUser } from "../controllers/registerController";
+import { handleNewMember } from "../controllers/registerController";
 
 const router: Router = express.Router();
 
-router.use("/", handleNewUser);
+router.use("/", handleNewMember);
 
 export default router;

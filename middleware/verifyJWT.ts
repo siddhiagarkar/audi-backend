@@ -1,28 +1,12 @@
-// import jwt, { Secret } from "jsonwebtoken";
-// import { Request, Response, NextFunction } from "express";
-// require("dotenv").config();
-
-// export const verifyJWT = (req: Request, res: Response, next: NextFunction) => {
-//   const authHeader = req.headers["authorization"];
-//   if (!authHeader) return res.sendStatus(401);
-//   console.log(authHeader);
-//   const token = authHeader.split(" ")[1];
-//   jwt.verify(token, process.env.ACCESS_TOKEN_SECRET as Secret, (err: any, decoded: any) => {
-//     if (err) return res.status(403).send();
-//     (req as Request & { user: string }).user = decoded.username;
-//     next();
-//   });
-// };
-
 import jwt, { Secret } from "jsonwebtoken";
 import { Request, Response, NextFunction } from "express";
 require("dotenv").config();
 
 export const verifyJWT = (req: Request, res: Response, next: NextFunction) => {
   const cookies = req.headers.cookie;
-  
+
   const token = cookies?.split('; ').find((cookie: string) => cookie.startsWith('token='))?.slice(6);
-  
+
   if (!token) {
     return res.status(401).json({ message: 'Unauthorized: Missing token' });
   }
@@ -36,3 +20,39 @@ export const verifyJWT = (req: Request, res: Response, next: NextFunction) => {
     next();
   });
 };
+
+
+export const verifyAdmin = (req: Request, res: Response, next: NextFunction) => {
+  if (!req.headers.cookie) {
+    res.status(400).json({
+      message: 'Cookies not found.'
+    })
+    return
+  }
+  const cookie = req.headers.cookie
+    .split('; ')
+    .find((c) => c.startsWith('member='))
+
+  if (!cookie) {
+    res.status(400).json({
+      message: 'Relevant cookie not found, please login.'
+    })
+    return
+  }
+
+  const [password] = new Buffer(
+    decodeURIComponent(cookie.split('=')[1]), 'base64'
+  ).toString();
+
+  let isMember = true
+  isMember = process.env.ADMIN_PASSWORD === password && isMember
+  if (!isMember) {
+    res.clearCookie('member')
+    res.status(401).json({
+      message: 'Unauthorized.'
+    })
+    return
+  }
+
+  next()
+}

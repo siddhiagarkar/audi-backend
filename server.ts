@@ -4,6 +4,7 @@ import passport from "./passport/passport";
 import session from "express-session";
 import { PrismaClient } from "@prisma/client";
 import registerRouter from "./routes/register";
+import authRouter from "./routes/auth";
 import cookieParser from "cookie-parser";
 import { verifyJWT } from "./middleware/verifyJWT";
 import jwt from "jsonwebtoken";
@@ -30,8 +31,6 @@ app.use(session({
 app.use(passport.initialize());
 app.use(passport.session());
 
-app.set("view engine", "pug");
-app.set("views", __dirname + "/views");
 
 async function connectToDatabase() {
   try {
@@ -41,38 +40,6 @@ async function connectToDatabase() {
     console.error(err);
   }
 }
-
-app.get('/auth/google',
-  passport.authenticate('google', { scope: ['profile', 'email'] }));
-
-app.get('/auth/google/callback',
-  passport.authenticate('google', { failureRedirect: '/login' }),
-  function (req, res) {
-    // Successful authentication, redirect home.
-    const token = jwt.sign({ user: req.user }, process.env.ACCESS_TOKEN_SECRET as string, { expiresIn: "1d" });
-    res.cookie("token", token, { httpOnly: true });
-    res.redirect(process.env.FRONTEND_REDIRECT_URL || '/profile');
-  });
-
-app.use('/login', (req, res) => {
-  // res.render('login');
-  res.redirect(process.env.FRONTEND_HOME_URL || '/login');
-});
-
-app.get('/logout', (req, res, next) => {
-  req.logout((err) => {
-    if (err) {
-      return next(err);
-    }
-    req.session.destroy((err) => {
-      if (err) {
-        return next(err);
-      }
-      res.redirect(process.env.FRONTEND_HOME_URL || '/login'); // Redirect to login after logout
-    });
-  });
-});
-
 
 app.get('/api/user', verifyJWT, (req, res) => {
   if (req.isAuthenticated() && req.user) {
@@ -91,7 +58,8 @@ app.get('/profile', (req, res) => {
   }
 });
 
-app.use('/register', registerRouter);
+app.use('/auth', authRouter);
+app.use('/admin/login', registerRouter);
 
 
 app.listen(8080, () => {
