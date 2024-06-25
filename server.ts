@@ -52,6 +52,10 @@ app.get('/api/user', verifyJWT, (req, res) => {
 });
 
 app.get('/')
+app.get('/api/verify-token', verifyJWT, (req, res) => {
+  // If the token is valid, the verifyJWT middleware will allow this function to run
+  res.json({ message: 'Token is valid', user: (req as unknown as Request & { user: any }).user });
+});
 
 app.put('/api/update-user-info', verifyJWT, async (req: Request, res: Response) => {
   const { contact, gender, specialization } = req.body;

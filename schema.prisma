@@ -17,6 +17,7 @@ model Member {
 
   // relation fields
   questions  Question[]
+  
   answers    Answer[]
 }
 
