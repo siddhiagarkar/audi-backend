@@ -4,8 +4,8 @@ import jwt from "jsonwebtoken";
 import { Router } from "express";
 
 
-// const router = express();
 const router = Router();
+require("dotenv").config();
 
 router.get('/google',
     passport.authenticate('google', { scope: ['profile', 'email'] }));

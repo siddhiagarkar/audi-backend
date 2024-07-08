@@ -5,6 +5,7 @@ import session from "express-session";
 import { PrismaClient, User } from "@prisma/client";
 import registerRouter from "./routes/register";
 import authRouter from "./routes/auth";
+import quizRouter from "./routes/quiz";
 import cookieParser from "cookie-parser";
 import { verifyJWT } from "./middleware/verifyJWT";
 import jwt from "jsonwebtoken";
@@ -103,6 +104,7 @@ app.get('/profile', (req, res) => {
 
 app.use('/auth', authRouter);
 app.use('/admin/login', registerRouter);
+app.use('/api/quiz', quizRouter);
 
 
 app.listen(8080, () => {
@@ -110,11 +112,3 @@ app.listen(8080, () => {
   console.log("Server is running on port 8080");
 });
 
-async function disconnectFromDatabase() {
-  await prisma.$disconnect();
-  console.log("Disconnected from the database");
-}
-
-function generateNewToken(updatedUser: { id: number; username: string; email: string; googleId: string; picture: string | null; contact: string | null; gender: string | null; specialization: string | null; createdAt: Date; updatedAt: Date; }) {
-  throw new Error("Function not implemented.");
-}

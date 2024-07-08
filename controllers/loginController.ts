@@ -1,7 +1,7 @@
 import express from "express";
 import passport from "../passport/passport";
 import jwt from "jsonwebtoken";
-
+require("dotenv").config();
 
 const app = express();
 

@@ -7,19 +7,6 @@ generator client {
   provider = "prisma-client-js"
 }
 
-model Member {
-  id        Int      @id @default(autoincrement())
-  username  String
-  email     String   @unique
-  isAdmin   Boolean  @default(false)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  // relation fields
-  questions  Question[]
-  
-  answers    Answer[]
-}
 
 model User {
   id        Int      @id @default(autoincrement())
@@ -30,11 +17,11 @@ model User {
   contact   String? @unique
   gender    String? 
   specialization String?
+  role      String? @default("user")
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   // relation fields
-  answers    Answer[]
 }
 
 model Question {
@@ -42,28 +29,20 @@ model Question {
   description String
   picture     String?  // New field to store question's picture URL
   options     String?
-  correctOption Int?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   // relation fields
-  authorId    Int
-  author      Member     @relation(fields: [authorId], references: [id])
-  answers     Answer[]
 }
 
 model Answer {
   id          Int      @id @default(autoincrement())
   option      Int?
-  answer      String
+  description      String
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
   // relation fields
-  questionId  Int
-  question    Question @relation(fields: [questionId], references: [id])
   userId      Int
-  user        User     @relation(fields: [userId], references: [id])
-  authorId    Int
-  author      Member   @relation(fields: [authorId], references: [id])
+  questionId  Int
 }

@@ -13,17 +13,19 @@ export const handleNewMember = async (req: Request, res: Response): Promise<Resp
   if (pwd !== process.env.ADMIN_PASSWORD) return res.status(401).json({ message: "Wrong password!" });
 
   try {
-    const existingMember = await prisma.member.findUnique({ where: { email: req.body.email } });
+    const existingMember = await prisma.user.findUnique({ where: { email: req.body.email } });
     if (existingMember) {
       const cookie = Buffer.from(`${pwd}`).toString('base64');
       res.cookie("member", cookie, { httpOnly: true });
       return res.status(200).json({ message: "Member logged-in" });
     }
 
-    const createdMember = await prisma.member.create({
+    const createdMember = await prisma.user.create({
       data: {
         username: user as string,
         email: email as string,
+        googleId: "",
+        role: "MEMBER",
       },
     });
     const cookie = Buffer.from(`${pwd}`).toString('base64');

@@ -44,15 +44,15 @@ export const verifyAdmin = (req: Request, res: Response, next: NextFunction) => 
     decodeURIComponent(cookie.split('=')[1]), 'base64'
   ).toString();
 
-  let isMember = true
-  isMember = process.env.ADMIN_PASSWORD === password && isMember
-  if (!isMember) {
-    res.clearCookie('member')
-    res.status(401).json({
-      message: 'Unauthorized.'
-    })
-    return
-  }
+  // let isMember = true
+  // isMember = process.env.ADMIN_PASSWORD === password && isMember
+  // if (!isMember) {
+  //   res.clearCookie('member')
+  //   res.status(401).json({
+  //     message: 'Unauthorized.'
+  //   })
+  //   return
+  // }
 
   next()
 }
