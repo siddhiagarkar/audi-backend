@@ -21,38 +21,35 @@ export const verifyJWT = (req: Request, res: Response, next: NextFunction) => {
   });
 };
 
-
 export const verifyAdmin = (req: Request, res: Response, next: NextFunction) => {
   if (!req.headers.cookie) {
-    res.status(400).json({
+    return res.status(400).json({
       message: 'Cookies not found.'
-    })
-    return
-  }
-  const cookie = req.headers.cookie
-    .split('; ')
-    .find((c) => c.startsWith('member='))
-
-  if (!cookie) {
-    res.status(400).json({
-      message: 'Relevant cookie not found, please login.'
-    })
-    return
+    });
   }
 
-  const [password] = new Buffer(
-    decodeURIComponent(cookie.split('=')[1]), 'base64'
-  ).toString();
+  const cookies = req.headers.cookie;
+  const token = cookies.split('; ').find((cookie: string) => cookie.startsWith('token='))?.split('=')[1];
 
-  // let isMember = true
-  // isMember = process.env.ADMIN_PASSWORD === password && isMember
-  // if (!isMember) {
-  //   res.clearCookie('member')
-  //   res.status(401).json({
-  //     message: 'Unauthorized.'
-  //   })
-  //   return
-  // }
+  if (!token) {
+    return res.status(401).json({ message: 'Unauthorized: Missing token' });
+  }
 
-  next()
-}
+  try {
+    const secretKey = process.env.ACCESS_TOKEN_SECRET as Secret; 
+    const decodedToken: any = jwt.verify(token, secretKey);
+
+    const role = decodedToken.user.role;
+
+    if (role !== 'ADMIN') {
+      res.clearCookie('token');
+      return res.status(401).json({
+        message: 'Unauthorized.'
+      });
+    }
+
+    next();
+  } catch (error) {
+    return res.status(401).json({ message: 'Unauthorized: Invalid token' });
+  }
+};

@@ -24,18 +24,41 @@ passport.use(new GoogleStrategy({
         return done(null, false, { message: "You are not a first-year student at NIT Durgapur." });
       }
 
-      const existingUser = await prisma.user.findUnique({
+      let existingUser = await prisma.user.findUnique({
         where: { email: userEmail }
       });
 
+
+
       if (existingUser) {
         console.log("Existing User:", existingUser);
+        if (userEmail === process.env.ADMIN_EMAIL) {
+          existingUser = await prisma.user.update({
+            where: { id: existingUser.id },
+            data: { role: "ADMIN" },
+          });
+        }
         return done(null, existingUser);
       } else {
-        const user = await prisma.user.create({
+        let user: any;
+        if (userEmail === process.env.ADMIN_EMAIL) {
+          user = await prisma.user.create({
+            data: {
+              googleId: profile.id,
+              username: profile.displayName,
+              picture: profile.photos[0].value,
+              email: userEmail,
+              role: "ADMIN"
+            },
+          });
+          console.log("New Admin:", user);
+          return done(null, user);
+        }
+        user = await prisma.user.create({
           data: {
             googleId: profile.id,
             username: profile.displayName ,
+            picture: profile.photos[0].value,
             email: userEmail,
           },
         });

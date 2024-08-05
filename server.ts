@@ -7,7 +7,7 @@ import registerRouter from "./routes/register";
 import authRouter from "./routes/auth";
 import quizRouter from "./routes/quiz";
 import cookieParser from "cookie-parser";
-import { verifyJWT } from "./middleware/verifyJWT";
+import { verifyAdmin, verifyJWT } from "./middleware/verifyJWT";
 import jwt from "jsonwebtoken";
 import { Request, Response } from "express";
 
@@ -51,6 +51,10 @@ app.get('/api/user', verifyJWT, (req, res) => {
     res.status(401).json({ error: "User not authenticated" });
   }
 });
+
+app.get('/api/verify-admin', verifyAdmin, (req, res) => {
+  res.json({ message: 'Token is valid', user: (req as unknown as Request & { user: any }).user });
+})
 
 app.get('/')
 app.get('/api/verify-token', verifyJWT, (req, res) => {

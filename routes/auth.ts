@@ -1,6 +1,6 @@
 import express from "express";
 import passport from "../passport/passport";
-import jwt from "jsonwebtoken";
+import jwt, { Secret } from "jsonwebtoken";
 import { Router } from "express";
 
 
@@ -16,7 +16,15 @@ router.get('/google/callback',
         // Successful authentication, redirect home.
         const token = jwt.sign({ user: req.user }, process.env.ACCESS_TOKEN_SECRET as string, { expiresIn: "1d" });
         res.cookie("token", token, { httpOnly: true });
-        res.redirect(process.env.FRONTEND_REDIRECT_URL || '/profile');
+        const secretKey = process.env.ACCESS_TOKEN_SECRET as Secret;
+        const decodedToken: any = jwt.verify(token, secretKey);
+
+        const role = decodedToken.user.role;
+        if (role == "ADMIN") {
+            res.redirect(process.env.FRONTEND_ADMIN_REDIRECT_URL || '/admin/profile');
+        } else {
+            res.redirect(process.env.FRONTEND_REDIRECT_URL || '/profile');
+        }
     });
 
 router.get('/logout', (req, res, next) => {
