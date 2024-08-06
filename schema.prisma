@@ -13,6 +13,13 @@ enum Role {
   ADMIN
 }
 
+enum Options {
+  A
+  B
+  C
+  D
+}
+
 model User {
   id        Int      @id @default(autoincrement())
   username  String   
@@ -22,7 +29,7 @@ model User {
   contact   String? @unique
   gender    String? 
   specialization String?
-  role      String? @default("USER")
+  role      Role? @default(USER)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -34,7 +41,7 @@ model Question {
   id          Int      @id @default(autoincrement())
   description String
   picture     String?  // New field to store question's picture URL
-  options     String?
+  options     Options[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
@@ -43,7 +50,7 @@ model Question {
 
 model Answer {
   id          Int      @id @default(autoincrement())
-  option      Int?
+  option      Options?
   description      String
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt

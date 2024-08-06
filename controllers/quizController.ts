@@ -1,5 +1,5 @@
 import { Request, Response } from "express";
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, Options } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
@@ -11,58 +11,79 @@ interface AuthenticatedRequest extends Request {
 }
 
 const getQuizzes = async (req: Request, res: Response): Promise<Response> => {
-    const quizId = req.params.id;
+    const quizId = parseInt(req.params.id, 10);
+    if (isNaN(quizId)) {
+        return res.status(400).json({ message: "Invalid quiz ID." });
+    }
+
     try {
-        const quizzes = await prisma.question.findUnique({ where: { id: quizId as unknown as number } });
-        return res.status(200).json({ quizzes });
+        const quiz = await prisma.question.findUnique({ where: { id: quizId } });
+        if (!quiz) {
+            return res.status(404).json({ message: "Quiz not found." });
+        }
+        return res.status(200).json({ quiz });
     } catch (err: any) {
+        console.error(err);
         return res.status(500).json({ message: err.message });
     }
 };
 
 const createQuizzes = async (req: AuthenticatedRequest, res: Response): Promise<Response> => {
-    // const user = req.user;
-    // if (!user) return res.status(401).json({ message: "User not authenticated." });
+    const { question, options } = req.body;
+
+    if (!question) {
+        return res.status(400).json({ message: "Question is missing." });
+    }
+
+    if (options && !Array.isArray(options)) {
+        return res.status(400).json({ message: "Options should be an array." });
+    }
 
     try {
-        const { question, options } = req.body;
-        if (!question) return res.status(402).json({ message: "Question is missing." });
-
         const createdQuestion = await prisma.question.create({
             data: {
                 description: question as string,
-                options,
+                options: options as Options[],
             },
         });
 
-        return res.status(200).json({ message: "Question created successfully", question: createdQuestion });
+        return res.status(201).json({ message: "Question created successfully", question: createdQuestion });
     } catch (err: any) {
+        console.error(err);
         return res.status(500).json({ message: err.message });
     }
 };
 
 const answerQuiz = async (req: AuthenticatedRequest, res: Response): Promise<Response> => {
     const user = req.user;
-    if (!user) return res.status(401).json({ message: "User not authenticated." });
+    if (!user) {
+        return res.status(401).json({ message: "User not authenticated." });
+    }
 
-    const { questionId, option } = req.body;
-    if (!questionId) return res.status(402).json({ message: "questionId or option is missing." });
+    const { questionId, option, ans } = req.body;
+
+    if (!questionId || (!option && !ans)) {
+        return res.status(400).json({ message: "Question ID and answer/option are required." });
+    }
 
     try {
         const question = await prisma.question.findUnique({ where: { id: questionId } });
-        if (!question) return res.status(404).json({ message: "Question not found." });
+        if (!question) {
+            return res.status(404).json({ message: "Question not found." });
+        }
 
         const answer = await prisma.answer.create({
             data: {
-                option,
-                description: question.description,
+                option: option as Options,
+                description: ans as string,
                 questionId: questionId,
                 userId: user.id,
             },
         });
 
-        return res.status(200).json({ message: "Answer submitted successfully", answer });
+        return res.status(201).json({ message: "Answer submitted successfully", answer });
     } catch (err: any) {
+        console.error(err);
         return res.status(500).json({ message: err.message });
     }
 };

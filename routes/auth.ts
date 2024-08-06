@@ -2,6 +2,7 @@ import express from "express";
 import passport from "../passport/passport";
 import jwt, { Secret } from "jsonwebtoken";
 import { Router } from "express";
+import { Role } from "../types";
 
 
 const router = Router();
@@ -19,7 +20,7 @@ router.get('/google/callback',
         const secretKey = process.env.ACCESS_TOKEN_SECRET as Secret;
         const decodedToken: any = jwt.verify(token, secretKey);
 
-        const role = decodedToken.user.role;
+        const role = decodedToken.user.role as Role;
         if (role == "ADMIN") {
             res.redirect(process.env.FRONTEND_ADMIN_REDIRECT_URL || '/admin/profile');
         } else {

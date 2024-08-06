@@ -1,5 +1,5 @@
 import passport from "passport";
-import { PrismaClient } from "@prisma/client";
+import { PrismaClient, Role } from "@prisma/client";
 import { Strategy as GoogleStrategy } from 'passport-google-oauth20';
 import dotenv from "dotenv";
 import { verifyEmail } from "../controllers/verifyEmail";
@@ -35,7 +35,7 @@ passport.use(new GoogleStrategy({
         if (userEmail === process.env.ADMIN_EMAIL) {
           existingUser = await prisma.user.update({
             where: { id: existingUser.id },
-            data: { role: "ADMIN" },
+            data: { role: Role.ADMIN },
           });
         }
         return done(null, existingUser);
@@ -48,7 +48,7 @@ passport.use(new GoogleStrategy({
               username: profile.displayName,
               picture: profile.photos[0].value,
               email: userEmail,
-              role: "ADMIN"
+              role: Role.ADMIN,
             },
           });
           console.log("New Admin:", user);
@@ -57,7 +57,7 @@ passport.use(new GoogleStrategy({
         user = await prisma.user.create({
           data: {
             googleId: profile.id,
-            username: profile.displayName ,
+            username: profile.displayName,
             picture: profile.photos[0].value,
             email: userEmail,
           },
