@@ -6,6 +6,7 @@ import { PrismaClient, User } from "@prisma/client";
 import registerRouter from "./routes/register";
 import authRouter from "./routes/auth";
 import quizRouter from "./routes/quiz";
+import picRouter from "./routes/picUpload";
 import cookieParser from "cookie-parser";
 import { verifyAdmin, verifyJWT } from "./middleware/verifyJWT";
 import jwt from "jsonwebtoken";
@@ -106,6 +107,8 @@ app.get('/profile', (req, res) => {
   }
 });
 
+// app.set('view engine', 'pug');
+app.use('/pic', picRouter);
 app.use('/auth', authRouter);
 app.use('/admin/login', registerRouter);
 app.use('/api/quiz', quizRouter);
