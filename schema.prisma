@@ -13,50 +13,54 @@ enum Role {
   ADMIN
 }
 
-enum Options {
-  A
-  B
-  C
-  D
+enum QuestionType {
+  MCQ
+  Descriptive
+  Pictorial
+}
+
+model Option {
+  id         Int      @id @default(autoincrement())
+  text       String
+  isCorrect  Boolean
+  question   Question @relation(fields: [questionId], references: [id])
+  questionId Int
+
+  answers    Answer[]
 }
 
 model User {
-  id        Int      @id @default(autoincrement())
-  username  String   
-  email     String   @unique
-  googleId  String   @unique
-  picture   String?  // New field to store user's picture URL
-  contact   String? @unique
-  gender    String? 
+  id             Int      @id @default(autoincrement())
+  username       String
+  email          String   @unique
+  googleId       String   @unique
+  picture        String?
+  contact        String?  @unique
+  gender         String?
   specialization String?
-  role      Role? @default(USER)
-  round     Int? @default(0)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  // relation fields
+  role           Role?    @default(USER)
+  round          Int?     @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 }
 
-
 model Question {
-  id          Int      @id @default(autoincrement())
+  id          Int           @id @default(autoincrement())
   description String
-  picture     String?  // New field to store question's picture URL
-  options     Options[]
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  // relation fields
+  picture     String?
+  type        QuestionType
+  options     Option[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
 }
 
 model Answer {
   id          Int      @id @default(autoincrement())
-  option      Options?
-  description      String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-
-  // relation fields
+  optionId    Int?
+  option      Option?  @relation(fields: [optionId], references: [id])
+  description String
   userId      Int
   questionId  Int
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }

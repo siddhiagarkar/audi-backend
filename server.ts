@@ -12,6 +12,7 @@ import { verifyAdmin, verifyJWT } from "./middleware/verifyJWT";
 import jwt from "jsonwebtoken";
 import { Request, Response } from "express";
 
+
 require('dotenv').config();
 const app = express();
 
@@ -118,4 +119,5 @@ app.listen(8080, () => {
   connectToDatabase();
   console.log("Server is running on port 8080");
 });
+
 
