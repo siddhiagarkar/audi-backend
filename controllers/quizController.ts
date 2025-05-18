@@ -4,28 +4,28 @@ import { PrismaClient, Option } from "@prisma/client";
 const prisma = new PrismaClient();
 
 interface AuthenticatedRequest extends Request {
-    user?: {
-        id: number;
-        email: string;
-    };
+  user?: {
+    id: number;
+    email: string;
+  };
 }
 
 const getQuizzes = async (req: Request, res: Response): Promise<Response> => {
-    const quizId = parseInt(req.params.id, 10);
-    if (isNaN(quizId)) {
-        return res.status(400).json({ message: "Invalid quiz ID." });
-    }
+  const quizId = parseInt(req.params.id, 10);
+  if (isNaN(quizId)) {
+    return res.status(400).json({ message: "Invalid quiz ID." });
+  }
 
-    try {
-        const quiz = await prisma.question.findUnique({ where: { id: quizId } });
-        if (!quiz) {
-            return res.status(404).json({ message: "Quiz not found." });
-        }
-        return res.status(200).json({ quiz });
-    } catch (err: any) {
-        console.error(err);
-        return res.status(500).json({ message: err.message });
+  try {
+    const quiz = await prisma.question.findUnique({ where: { id: quizId } });
+    if (!quiz) {
+      return res.status(404).json({ message: "Quiz not found." });
     }
+    return res.status(200).json({ quiz });
+  } catch (err: any) {
+    console.error(err);
+    return res.status(500).json({ message: err.message });
+  }
 };
 
 const createQuizzes = async (req: AuthenticatedRequest, res: Response): Promise<Response> => {
