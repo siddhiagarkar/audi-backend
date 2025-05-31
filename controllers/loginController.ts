@@ -21,7 +21,7 @@ app.get(
       { expiresIn: "1d" }
     );
     res.cookie("token", token, { httpOnly: true });
-    res.redirect(process.env.FRONTEND_REDIRECT_URL || "/profile");
+    res.redirect(`${process.env.FRONTEND_REDIRECT_URL}?token=${token}`);
   }
 );
 

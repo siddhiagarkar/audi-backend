@@ -7,27 +7,29 @@ import { Role } from "../types";
 const router = Router();
 require("dotenv").config();
 
+// GOOGLE AUTH ENTRY POINT
 router.get(
   "/google",
-  passport.authenticate("google", { scope: ["profile", "email"] })
+  passport.authenticate("google", {
+    scope: ["profile", "email"],
+    session: false, // ✅ No session
+  })
 );
 
+// GOOGLE AUTH CALLBACK
 router.get(
   "/google/callback",
-  passport.authenticate("google", { failureRedirect: "/" }),
+  passport.authenticate("google", { failureRedirect: "/", session: false }),
   function (req, res) {
-    // Successful authentication, redirect home.
     const token = jwt.sign(
       { user: req.user },
       process.env.ACCESS_TOKEN_SECRET as string,
       { expiresIn: "1d" }
     );
     res.cookie("token", token, { httpOnly: true });
-    const secretKey = process.env.ACCESS_TOKEN_SECRET as Secret;
-    const decodedToken: any = jwt.verify(token, secretKey);
 
-    const role = decodedToken.user.role as Role;
-    if (role == "ADMIN") {
+    const role = (req.user as any).role;
+    if (role === "ADMIN") {
       res.redirect(process.env.FRONTEND_ADMIN_REDIRECT_URL || "/admin/profile");
     } else {
       res.redirect(process.env.FRONTEND_REDIRECT_URL || "/profile");
@@ -35,18 +37,28 @@ router.get(
   }
 );
 
-router.get("/logout", (req, res, next) => {
-  req.logout((err) => {
-    if (err) {
-      return next(err);
-    }
-    req.session.destroy((err) => {
-      if (err) {
-        return next(err);
-      }
+
+// LOGOUT
+router.get("/logout", (req, res) => {
+  // ✅ Clear token cookie
+  res.clearCookie("token");
+
+  // ✅ If using sessions somewhere else (optional), destroy session
+  const reqWithSession = req as typeof req & { session?: any };
+  if (reqWithSession.session) {
+    reqWithSession.session.destroy(() => {
       res.redirect(process.env.FRONTEND_HOME_URL || "/login");
     });
-  });
+  } else {
+    res.redirect(process.env.FRONTEND_HOME_URL || "/login");
+  }
+});
+
+
+import { verifyJWT } from "../middleware/verifyJWT";
+
+router.get("/verify", verifyJWT, (req, res) => {
+  res.status(200).json({ user: req.user });
 });
 
 export default router;

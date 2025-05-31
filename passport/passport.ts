@@ -8,69 +8,72 @@ dotenv.config();
 
 const prisma = new PrismaClient();
 
-passport.use(new GoogleStrategy({
-  clientID: process.env.GOOGLE_CLIENT_ID!,
-  clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
-  callbackURL: "/auth/google/callback",
-  passReqToCallback: true,
-},
-  async (req, accessToken: any, refreshToken: any, profile: any, done: any) => {
-    try {
-      console.log("Profile:", profile)
-      const userEmail = profile.emails[0].value;
-      //Institute email validation
-      if (!verifyEmail(userEmail)) {
-        // Invalid email format
-        return done(null, false, { message: "You are not a first-year student at NIT Durgapur." });
-      }
+passport.use(
+  new GoogleStrategy(
+    {
+      clientID: process.env.GOOGLE_CLIENT_ID!,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+      //change this to your callback URL
+      callbackURL:"/auth/google/callback",
+      // callbackURL: process.env.GOOGLE_CALLBACK_URL || "http://localhost:3000/api/auth/google/callback",
+      // scope: ["profile", "email"],
+      passReqToCallback: true,
+    },
+    async (req, accessToken, refreshToken, profile, done) => {
+      try {
+        // ✅ Validate profile.emails and photos exist
+        if (!profile.emails || profile.emails.length === 0) {
+          return done(null, false, { message: "Email not found in Google profile." });
+        }
 
-      let existingUser = await prisma.user.findUnique({
-        where: { email: userEmail }
-      });
+        if (!profile.photos || profile.photos.length === 0) {
+          return done(null, false, { message: "Photo not found in Google profile." });
+        }
 
+        const userEmail = profile.emails[0].value;
+        const pictureUrl = profile.photos[0].value;
 
-
-      if (existingUser) {
-        console.log("Existing User:", existingUser);
-        if (userEmail === process.env.ADMIN_EMAIL) {
-          existingUser = await prisma.user.update({
-            where: { id: existingUser.id },
-            data: { role: Role.ADMIN },
+        // ✅ 1. Validate email domain
+        if (!verifyEmail(userEmail)) {
+          console.log("Attempted login with:", userEmail, "Valid:", verifyEmail(userEmail));
+          
+          return done(null, false, {
+            message: "You are not a first-year student at NIT Durgapur.",
           });
         }
-        return done(null, existingUser);
-      } else {
-        let user: any;
-        if (userEmail === process.env.ADMIN_EMAIL) {
+
+        // ✅ 2. Fetch or create user
+        let user = await prisma.user.findUnique({ where: { email: userEmail } });
+
+        const isAdmin = userEmail === process.env.ADMIN_EMAIL;
+
+        if (user) {
+          if (isAdmin && user.role !== Role.ADMIN) {
+            user = await prisma.user.update({
+              where: { id: user.id },
+              data: { role: Role.ADMIN },
+            });
+          }
+        } else {
           user = await prisma.user.create({
             data: {
               googleId: profile.id,
               username: profile.displayName,
-              picture: profile.photos[0].value,
+              picture: pictureUrl,
               email: userEmail,
-              role: Role.ADMIN,
+              role: isAdmin ? Role.ADMIN : Role.MEMBER,
             },
           });
-          console.log("New Admin:", user);
-          return done(null, user);
         }
-        user = await prisma.user.create({
-          data: {
-            googleId: profile.id,
-            username: profile.displayName,
-            picture: profile.photos[0].value,
-            email: userEmail,
-          },
-        });
-        console.log("New User:", user);
-        return done(null, user);
+
+        return done(null, user); // ✅ Type-safe user return
+      } catch (err) {
+        console.error("GoogleStrategy Error:", err);
+        return done(err); // ✅ Explicitly return null if error
       }
-    } catch (err) {
-      console.error("Error creating user:", err);
-      return done(err, null);
     }
-  }
-));
+  )
+);
 
 passport.serializeUser((user: any, done: any) => {
   done(null, user.id);
