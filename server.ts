@@ -133,6 +133,12 @@ app.use("/auth", authRouter);
 app.use("/admin/login", registerRouter);
 app.use("/api/quiz", quizRouter);
 
+
+import adminRoundOneRouter from "./routes/adminRoundOne.route"
+
+app.use("/api/admin/r1",adminRoundOneRouter)
+
+
 app.listen(8080, () => {
   connectToDatabase();
   console.log("Server is running on port 8080");

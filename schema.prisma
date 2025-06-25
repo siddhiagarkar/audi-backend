@@ -26,61 +26,61 @@ model Option {
   question   Question @relation(fields: [questionId], references: [id])
   questionId Int
 
-  answers    Answer[]
+  answers Answer[]
 }
 
 model User {
-  id             Int      @id @default(autoincrement())
+  id             Int             @id @default(autoincrement())
   username       String
-  email          String   @unique
-  googleId       String   @unique
+  email          String          @unique
+  googleId       String          @unique
   picture        String?
-  contact        String?  @unique
+  contact        String?         @unique
   gender         String?
   specialization String?
-  role           Role?    @default(USER)
-  round          Int?     @default(0)
-  auditionRounds AuditionRound[]  // Relation to user's rounds
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  role           Role?           @default(USER)
+  round          Int?            @default(0)
+  auditionRounds AuditionRound[] // Relation to user's rounds
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
 }
 
 model AuditionRound {
-  id              Int      @id @default(autoincrement())
-  user            User     @relation(fields: [userId], references: [id])
-  userId          Int
+  id     Int  @id @default(autoincrement())
+  user   User @relation(fields: [userId], references: [id])
+  userId Int
 
-  round           Int                          
-  finalSelection  Boolean?                   // Whether user passed current round
-  createdAt       DateTime  @default(now())
-  updatedAt       DateTime  @updatedAt
+  round          Int
+  finalSelection Boolean? // Whether user passed current round
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
 
-  reviews         Review[]                      
+  reviews Review[]
 
-  @@unique([userId, round])                
+  @@unique([userId, round])
 }
 
 model Review {
-  id              Int             @id @default(autoincrement())
-  auditionRound   AuditionRound   @relation(fields: [auditionRoundId], references: [id])
-  auditionRoundId Int  
+  id              Int           @id @default(autoincrement())
+  auditionRound   AuditionRound @relation(fields: [auditionRoundId], references: [id])
+  auditionRoundId Int
 
-  panel           Int                             
-  remarks         String?                         
-  evaluatedBy     String?                        
+  panel       Int
+  remarks     String?
+  evaluatedBy String?
 
-  createdAt       DateTime         @default(now())
-  updatedAt       DateTime         @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Question {
-  id          Int           @id @default(autoincrement())
+  id          Int          @id @default(autoincrement())
   description String
   picture     String?
   type        QuestionType
   options     Option[]
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
 }
 
 model Answer {
