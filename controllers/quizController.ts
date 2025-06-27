@@ -127,4 +127,29 @@ const getQuizz = async (req: AuthenticatedRequest, res: Response): Promise<Respo
 }
 
 
-export { getQuizzes, createQuizzes, answerQuiz, getQuizz };
+const deleteQuiz = async (req: Request, res: Response): Promise<Response> => {
+  const quizId = parseInt(req.params.id, 10);
+  if (isNaN(quizId)) {
+    return res.status(400).json({ message: "Invalid quiz ID." });
+  }
+
+  try {
+    // Optional: If you don't have `onDelete: Cascade` set up
+    await prisma.option.deleteMany({
+      where: { questionId: quizId },
+    });
+
+    await prisma.question.delete({
+      where: { id: quizId },
+    });
+
+    return res.status(200).json({ message: "Question deleted successfully" });
+  } catch (err: any) {
+    console.error("DELETE /api/quiz/:id error:", err);
+    return res.status(500).json({ message: err.message });
+  }
+};
+
+
+
+export { getQuizzes, createQuizzes, answerQuiz, getQuizz, deleteQuiz };
