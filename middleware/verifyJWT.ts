@@ -27,6 +27,7 @@ export const verifyJWT = (req: Request, res: Response, next: NextFunction) => {
   });
 };
 
+
 // Middleware to verify ADMIN role
 export const verifyAdmin = (req: Request, res: Response, next: NextFunction) => {
   const token = getTokenFromCookies(req);

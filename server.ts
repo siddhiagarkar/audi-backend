@@ -16,6 +16,9 @@ import { Request, Response } from "express";
 require('dotenv').config();
 const app = express();
 
+console.log("Prisma DB URL:", process.env.DATABASE_URL);
+
+
 const prisma = new PrismaClient();
 app.use(cookieParser());
 
@@ -129,6 +132,12 @@ app.use("/pic", picRouter);
 app.use("/auth", authRouter);
 app.use("/admin/login", registerRouter);
 app.use("/api/quiz", quizRouter);
+
+
+import adminRoundOneRouter from "./routes/adminRoundOne.route"
+
+app.use("/api/admin/r1",adminRoundOneRouter)
+
 
 app.listen(8080, () => {
   connectToDatabase();
