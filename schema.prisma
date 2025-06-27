@@ -38,21 +38,10 @@ model User {
   contact        String?         @unique
   gender         String?
   specialization String?
-  role           Role?           @default(USER)
-  round          Int?            @default(0)
-  hasGivenExam   Boolean         @default(false) 
+  role           Role?    @default(USER)
+  round          Int?     @default(0)
+  hasGivenExam   boolean  @default(false)
   auditionRounds AuditionRound[] // Relation to user's rounds
-  createdAt      DateTime        @default(now())
-  updatedAt      DateTime        @updatedAt
-}
-
-model AuditionRound {
-  id     Int  @id @default(autoincrement())
-  user   User @relation(fields: [userId], references: [id])
-  userId Int
-
-  round          Int
-  finalSelection Boolean? // Whether user passed current round
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 

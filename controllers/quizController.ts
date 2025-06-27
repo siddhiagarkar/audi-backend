@@ -69,43 +69,67 @@ const createQuizzes = async (req: AuthenticatedRequest, res: Response): Promise<
 };
 
 
-
 const answerQuiz = async (req: AuthenticatedRequest, res: Response): Promise<Response> => {
-    const user = req.user;
-    if (!user) {
-        return res.status(401).json({ message: "User not authenticated." });
+  const user = req.user;
+  
+
+  if (!user) {
+    return res.status(401).json({ message: "User not authenticated." });
+  }
+
+  const { answers } = req.body;
+  console.log(" Exam submission request received", req.body);
+  console.log(" Authenticated user info:", user);
+
+  if (!answers || !Array.isArray(answers)) {
+    return res.status(400).json({ message: "Answers are required." });
+  }
+
+  try {
+
+if (!user?.email) {
+  return res.status(401).json({ message: "User email missing in token." });
+}
+    // Check if the user actually exists in the DB
+    const existingUser = await prisma.user.findUnique({
+      where: { email:user.email }, // safer than using id
+    });
+
+    if (!existingUser) {
+      console.error("User not found in the database with email:", user.email);
+      return res.status(404).json({ message: "User not found in the database." });
     }
 
-    const { questionId, option, ans } = req.body;
+    for (const answer of answers) {
+      const { questionId, option, ans } = answer;
 
-    if (!questionId || (!option && !ans)) {
-        return res.status(400).json({ message: "Question ID and answer/option are required." });
+      const question = await prisma.question.findUnique({ where: { id: questionId } });
+      if (!question) continue;
+
+      await prisma.answer.create({
+        data: {
+          optionId: option?.id || null,
+          description: ans || "",
+          questionId,
+          userId: existingUser.id, // use confirmed user.id
+        },
+      });
     }
 
-    try {
-        const question = await prisma.question.findUnique({ where: { id: questionId } });
-        if (!question) {
-            return res.status(404).json({ message: "Question not found." });
-        }
+    await prisma.user.update({
+      where: { email: user.email },
+      data: { hasGivenExam: true },
+    });
 
-        const answer = await prisma.answer.create({
-            data: {
-                option: {
-                connect: { id: option.id },
-                },
-                description: ans as string,
-                questionId: questionId,
-                userId: user.id,
-            },
-        });
-
-
-        return res.status(201).json({ message: "Answer submitted successfully", answer });
-    } catch (err: any) {
-        console.error(err);
-        return res.status(500).json({ message: err.message });
-    }
+    return res.status(201).json({ message: "Exam submitted successfully" });
+  } catch (err: any) {
+    console.error("Error in answerQuiz:", err);
+    return res.status(500).json({ message: err.message || "Internal Server Error" });
+  }
 };
+
+
+
 
 
 const getQuizz = async (req: AuthenticatedRequest, res: Response): Promise<Response> => {
