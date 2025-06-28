@@ -17,11 +17,7 @@ export const fetchAllCandidates = asyncHandler(async (req, res) => {
       round: true,
     },
   });
-  res
-    .status(200)
-    .json(
-      new ApiResponse(200, candidates, "all candidates fetched succesfully..")
-    );
+  return(res.json(candidates));
 });
 
 //get the candidate details by using user id

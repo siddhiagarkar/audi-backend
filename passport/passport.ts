@@ -61,7 +61,7 @@ passport.use(
               username: profile.displayName,
               picture: pictureUrl,
               email: userEmail,
-              role: isAdmin ? Role.ADMIN : Role.MEMBER,
+              role: isAdmin ? Role.ADMIN : Role.USER,
             },
           });
         }
