@@ -51,12 +51,24 @@ async function connectToDatabase() {
   }
 }
 
-app.get("/api/user", verifyJWT, (req, res) => {
-  if (req.isAuthenticated() && req.user) {
-    console.log("Requested User: ", req.user);
-    res.json(req.user);
-  } else {
-    res.status(401).json({ error: "User not authenticated" });
+app.get("/api/user", verifyJWT, async (req, res) => {
+  try {
+    const userWithId = req.user as User | undefined;
+    if (!userWithId || !userWithId.id) {
+      return res.status(401).json({ error: "User not authenticated" });
+    }
+    const user = await prisma.user.findUnique({
+      where: { id: userWithId.id },
+    });
+
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    res.json(user);
+  } catch (error) {
+    console.error("Failed to fetch user:", error);
+    res.status(500).json({ error: "Internal server error" });
   }
 });
 
