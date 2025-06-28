@@ -30,23 +30,23 @@ model Option {
 }
 
 model User {
-  id             Int             @id @default(autoincrement())
+  id             Int              @id @default(autoincrement())
   username       String
-  email          String          @unique
-  googleId       String          @unique
+  email          String           @unique
+  googleId       String           @unique
   picture        String?
-  contact        String?         @unique
+  contact        String?          @unique
   gender         String?
   specialization String?
-  role           Role?    @default(USER)
-  round          Int?     @default(0)
-  rounds         RoundTwo[]
-  hasGivenExam   Boolean  @default(false)
-  auditionRounds AuditionRound[] // Relation to user's rounds
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  role           Role?            @default(USER)
+  round          Int?             @default(0)
+  roundTwo       RoundTwo[]
+  hasGivenExam   Boolean          @default(false)
+  auditionRounds AuditionRound[]
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  RoundTwoReview RoundTwoReview[]
 }
-
 
 model AuditionRound {
   id     Int  @id @default(autoincrement())
@@ -98,13 +98,38 @@ model Answer {
 }
 
 model RoundTwo {
-  id          String   @id @default(uuid())
+  id          String          @id @default(uuid())
   taskAlloted String
   taskLink    String
   status      String
   addOns      String[]
-  createdAt   DateTime @default(now())
+  tags        String[]
+  panel       Int             @default(0)
+  updatedAt   DateTime        @default(now()) @updatedAt
+  createdAt   DateTime        @default(now())
+  userId      Int             @unique
+  user        User            @relation(fields: [userId], references: [id])
+  review      RoundTwoReview?
+}
 
-  userId      Int  @unique
-  user        User @relation(fields: [userId], references: [id])
+model RoundTwoReview {
+  id         String    @id @default(uuid())
+  attendance Boolean
+  reviewedBy String
+  taskgiven  String
+  clubPrefer String
+  subDomain  String
+  hs_place   String
+  reviews    String[]
+  remarks    String
+  rating     Int
+  gd         Boolean
+  general    Boolean
+  forwarded  Boolean
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  userId     Int
+  user       User      @relation(fields: [userId], references: [id])
+  roundTwoId String?   @unique
+  roundTwo   RoundTwo? @relation(fields: [roundTwoId], references: [id])
 }

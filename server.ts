@@ -13,7 +13,6 @@ import { verifyAdmin, verifyJWT } from "./middleware/verifyJWT";
 import jwt from "jsonwebtoken";
 import { Request, Response } from "express";
 import round2Router from "./routes/round2";
-
 require('dotenv').config();
 const app = express();
 
@@ -133,7 +132,7 @@ app.use("/pic", picRouter);
 app.use("/auth", authRouter);
 app.use("/admin/login", registerRouter);
 app.use("/api/quiz", quizRouter);
-app.use('/api/round2', round2Router);
+app.use("/api/round2", round2Router);
 
 import adminRoundOneRouter from "./routes/adminRoundOne.route"
 

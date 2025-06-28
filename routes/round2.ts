@@ -1,9 +1,20 @@
-import { Router } from 'express'
-import { Round2UserData } from '../controllers/roundTwoController'
-import { verifyJWT } from '../middleware/verifyJWT'
+import { Router } from 'express';
 
-const router = Router()
+import { verifyJWT, verifyAdmin } from '../middleware/verifyJWT';
+import {
+  FetchUsers,
+  CreateUpdateTask,
+  AddTags,
+  FetchReview,
+  UpdateReview,
+} from '../controllers/roundTwoController';
 
-router.post('/', verifyJWT, Round2UserData as any);
+const router = Router();
 
-export default router
+router.post('/', verifyJWT,CreateUpdateTask as any);
+router.patch('/tags',verifyAdmin,  AddTags as any);
+router.get('/', verifyAdmin,FetchUsers as any);
+router.get('/:id',verifyAdmin, FetchReview as any);
+router.post('/:id',verifyAdmin, UpdateReview as any);
+
+export default router;
