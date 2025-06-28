@@ -2,7 +2,8 @@ import express from "express";
 import cors from "cors";
 import passport from "./passport/passport";
 import session from "express-session";
-import { PrismaClient, User } from "@prisma/client";
+import { PrismaClient } from "@prisma/client";
+import type { User } from "@prisma/client";
 import registerRouter from "./routes/register";
 import authRouter from "./routes/auth";
 import quizRouter from "./routes/quiz";
@@ -11,7 +12,7 @@ import cookieParser from "cookie-parser";
 import { verifyAdmin, verifyJWT } from "./middleware/verifyJWT";
 import jwt from "jsonwebtoken";
 import { Request, Response } from "express";
-
+import round2Router from "./routes/round2";
 
 require('dotenv').config();
 const app = express();
@@ -132,7 +133,7 @@ app.use("/pic", picRouter);
 app.use("/auth", authRouter);
 app.use("/admin/login", registerRouter);
 app.use("/api/quiz", quizRouter);
-
+app.use('/api/round2', round2Router);
 
 import adminRoundOneRouter from "./routes/adminRoundOne.route"
 

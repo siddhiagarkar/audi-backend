@@ -40,12 +40,11 @@ model User {
   specialization String?
   role           Role?    @default(USER)
   round          Int?     @default(0)
-  hasGivenExam   boolean  @default(false)
+  rounds         RoundTwo[]
+  hasGivenExam   Boolean  @default(false)
   auditionRounds AuditionRound[] // Relation to user's rounds
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
-
- 
 }
 
 
@@ -96,4 +95,16 @@ model Answer {
   questionId  Int
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+}
+
+model RoundTwo {
+  id          String   @id @default(uuid())
+  taskAlloted String
+  taskLink    String
+  status      String
+  addOns      String[]
+  createdAt   DateTime @default(now())
+
+  userId      Int  @unique
+  user        User @relation(fields: [userId], references: [id])
 }
